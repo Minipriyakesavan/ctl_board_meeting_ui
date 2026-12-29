@@ -1,0 +1,22 @@
+# Production: nginx serves the built React app and proxies /api to the backend (see
+# nginx.conf) — the only public entry point. Needs ctl-board-api's docker-compose.prod.yml
+# running first, on the same external network, for "api" to resolve.
+#
+# Bring-up (after ctl-board-api's docker-compose.prod.yml is already up):
+#   cp .env.production.example .env.production   # fill in VITE_API_BASE_URL only if needed
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# Not done here yet (follow-up): TLS — this serves plain HTTP on :80 until there's a real
+# domain + certificate. Put a TLS-terminating proxy (or certbot + nginx) in front once ready.
+
+networks:
+  ctl-board-net:
+    external: true
+    name: ${CTL_BOARD_NETWORK:-ctl-board-net}
+
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    ports: ["80:80"]
+    networks: [ctl-board-net]
